@@ -173,7 +173,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 このテーブルは、F-Numberの MSB(D<sub>9</sub>)がすべて1です。NOTESEL=0の状態で、表Bのテーブルを使った場合、各ノートのキースケール番号は次のようになります。
 
 #### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=0の場合
-![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
+![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel0.png)
 オクターブが変わるとキースケールが2づつ変化してしまっており、1オクターブ内ではキースケール番号が変化しません。
 
 # NOTESELの効果
