@@ -45,7 +45,7 @@ Aassuming that the input clock of OPL is rated 3.58MHz and A=440Hz,
 Note that once the octave is changed, the envelope speed will change regardless of the NOTESEL value.
 
 # Why NOTESEL is needed?
-Internally, the OPL has 16 levels of rate key scaling to vary the envelope speed. These 16 levels are mapped evenly to 8 octaves; in other words, the envelope speed is will be changed at every half-octave. However, the splitting point of the half-octave depends on the contents of the <b>note vs. F-Number table</b>. Thus the some correction is needed. The correction is controlled by NOTESEL.
+Internally, the OPL has 16 levels of rate key scaling to vary the envelope speed. These 16 levels are mapped evenly to 8 octaves; in other words, the envelope speed is will be changed at every half-octave. However, the splitting point of the half-octave depends on the contents of the <b>F-Number table</b>. Some correction is needed depending on which table is selected and it is controlled by NOTESEL.
 
 Specifically, the following seems to be the designer's intention.
 
@@ -57,7 +57,7 @@ In rate-key scaling, the change in envelope rate is roughly proportional to the 
 
 When NOTESEL is 0, the <b>key scale number</b> is determined by the octave and the F-Number MSB (most significant bit) according to the following table. The key scale number is a value that represents the effect of rate key-scaling. It has 16 levels from 0 to 15. The higher the value, the faster the envelope rate is.
 
-#### Key scale No. when NOTESEL=0
+#### Key scale number when NOTESEL=0
 <table>
 <tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
@@ -70,7 +70,7 @@ When NOTESEL is 0, the <b>key scale number</b> is determined by the octave and t
 </tr><tr>
   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
-  <td>Key Scale No.</td>
+  <td>Key scale number</td>
 </tr>
 </table>
 
@@ -149,7 +149,7 @@ Here if we set NOTESEL to 1, the key scale number calculation will change to one
 </tr><tr>
   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
-  <td>Key scale No.</td>
+  <td>Key scale number</td>
 </tr>
 </table>
 
@@ -185,7 +185,7 @@ The specification does not provide a table for calculating the key scaling numbe
 </tr>
 </table>
 
-I know this is not how the designer envisioned it to be used, but if we set NOTESEL=1 with the F-Number Table A, the key scale number for each note would look like following.
+The author thinks this is not how the designer envisioned it to be used, but if we set NOTESEL=1 with the F-Number Table A, the key scale number for each note would look like following.
 
 #### Note vs. Key scale number -  C#-based F-Number and NOTESEL=1
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
