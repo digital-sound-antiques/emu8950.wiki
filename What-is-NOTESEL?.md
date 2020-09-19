@@ -45,7 +45,7 @@ Aassuming that the input clock of OPL is rated 3.58MHz and A=440Hz,
 Note that once the octave is changed, the envelope speed will change regardless of the NOTESEL value.
 
 # Why NOTESEL is needed?
-Internally, the OPL has 16 levels of rate key scaling to vary the envelope speed. These 16 levels are mapped evenly to 8 octaves; in other words, the envelope speed is will be changed at every half-octave. However, the splitting point of the half-octave depends on the contents of the <b>F-Number table</b>. Some correction is needed depending on which table is selected and it is controlled by NOTESEL.
+Internally, the OPL has 16 levels of rate key scaling to vary the envelope speed. These 16 levels are mapped evenly to 8 octaves; in other words, the envelope speed is changed at every half-octave. However, the splitting point of half-octave depends on the <b>F-Number table</b>. Some correction is needed depending on which table is selected and it is controlled by NOTESEL.
 
 Specifically, the following seems to be the designer's intention.
 
