@@ -204,7 +204,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2ビット目((D<sub>8</sub>)が0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
 
 #### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=1の場合
-![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
+![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel1.png)
 補足: キーススケール番号の変化点が、1/2オクターブびったりではなく半音ずれていますが、F-Numberの精度的に上位2ビット目の検査だけでは正確に1/2オクターブちょうどを判定できないためです。おそらく回路を複雑にしすぎないための妥協でしょう。
 
 # 仕様書に書かれていないケース
