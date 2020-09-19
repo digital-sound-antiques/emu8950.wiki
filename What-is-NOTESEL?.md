@@ -53,7 +53,7 @@ Specifically, the following seems to be the designer's intention.
 - If we select G-based note vs. F-Number table (Table B in the later section), NOTESEL should be set to 1.
 
 # Rate key-scaling and F-Number
-In rate-key scaling, the change in envelope rate is roughly proportional to the value of the F-Number. The rate depends only the octave and the upper 2bits of the F-Number.
+In rate-key scaling, the change in envelope rate is roughly proportional to the value of the F-Number. The rate depends only the octave and the upper 2-bits of the F-Number.
 
 When NOTESEL is 0, the <b>key scale number</b> is determined by the octave and the F-Number MSB (most significant bit) according to the following table. The key scale number is a value that represents the effect of rate key-scaling. It has 16 levels from 0 to 15. The higher the value, the faster the envelope rate is.
 
