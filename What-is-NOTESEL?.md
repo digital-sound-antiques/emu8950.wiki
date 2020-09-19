@@ -94,7 +94,7 @@ We can see what the MSB in F-Number means by looking at the F-Number table. The 
 <tr><td>C </td><td>523.3</td><td>686</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
 </table>
 
-In this table, the F-Number MSB (D<sub>9</sub>) is 0 for C# to F# and the F-Number MSB (D<sub>9</sub>) is 1 for G to C. Therefore, when combined with the previous table of key scale numbers, the key scale number within an octave will change between F# and G.
+In this table, the F-Number MSB (D<sub>9</sub>) is 0 for C# to F# and 1 for G to C. Therefore, when combined with the previous table of key scale numbers, the key scale number within an octave will change between F# and G.
 
 Represented on the keyboard image, the correspondence between each scale and the key scale numbers looks like the following diagram ( excerpt of octaves 3 to 5).
 
