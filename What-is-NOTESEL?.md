@@ -1,15 +1,14 @@
-# はじめに
-80年代懐かしのOPL音源[YM3526](https://ja.wikipedia.org/wiki/YM3526)や、その派生[Y8950](https://ja.wikipedia.org/wiki/Y8950)や[YM3812](https://ja.wikipedia.org/wiki/YM3812)などには、 NOTESELという機能があります。
+OPL and its derivatives, such as YM3526, Y8950, YM3812, YMF262 and YMF278B have a function called 'NOTESEL'.
 
-#### レジスタ $08
+#### Register $08 on OPL/OPL2
 |D7|D6|D5|D4|D3|D2|D1|D0|
 |---|---|---|---|---|---|---|---|
 |CSM|NOTESEL||||||
 
-このNOTESELという機能、仕様書ではそこそこの量の解説が書かれています。しかし、仕様書に大幅な記述ミスがあるうえ、機能の意図もユースケースも書かれていないため、読んでもなかなか意味が分かりません。このNOTESELは何のためにあるのでしょうか？どのように使うのでしょうか？
+The NOTESEL function has a decent amount of explanation in the OPL specification. However, it is difficult to understand the meaning of this feature because there are significant description errors in the specification, and neither the intent of the feature nor the use cases are described. What is the purpose of the NOTESEL? How does it work?
 
-# Y8950の仕様書で確認
-以下は、Y8950のアプリケーションマニュアルからの引用です。
+# Y8950 (OPL) specification
+The following is a quote from the Y8950 application manual.
 
 > <b>3-1-7. CSM/KEYBOARD-SPLIT/SAMPLE/DA-AD/64K/ROM: ADDRESS[$08]</b>
 > This address is used to specify the compsite sinusoidal modeling mode, AD/DA conersion, and type of external memory.
@@ -27,40 +26,38 @@ Tables below show the setting conditions. (Also refer to "F-Number/BLOCK".)
 > D6 = "1"
 > <table><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td><td>Octave</td></tr><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td><td>Blockdata</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>F-Num•MSB</td></tr><tr><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>F-Num•2nd</td></tr><tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>  <td>Keyboard split No.</td></tr></table>* DON'T CARE
 
-この仕様書は以下の点が間違っています。
+This specification has the following errors.
 
-- 説明文中で "1" が "0" になってしまっている箇所がある。
-- D6="0" と D6="1" の表が逆転している。
--  "Key Scale No." と書くべき場所が "Keyboard Split No." になってしまっている。
+- "1" is incorrectly written as "0" in some part.
+- The tables for D6="0" and D6="1" are reversed.
+- Keyboard Split No." is wrong. "Keyboard Scale No." is correct.
 
-「KEYBOARD SPLIT」という単語はY8950の外部キーボードI/Fを連想させますが、NOTESELと外部キーボードは一切関係がありません。
+Further, the term "KEYBOARD SPLIT" reminds us of the Y8950's external keyboard I/F, but there is no relationship between NOTESEL and the external keyboards.
 
-# NOTESELの機能
-OPLには、レートキースケーリングという、発音する音の高さに比例して、エンベロープの速度（レート）を変化させる機能があります。NOTESELは、レートキースケーリングによるエンベロープ速度の変化が、1オクターブ内のどの位置で起こるかを制御します。
+# Functionality of NOTESEL
+The OPL has a feature called rate key-scaling, which changes the envelope speed (rate) in proportion to the pitch of the note being played. The NOTESEL bit controls the splitting point in one octave where the envelope speed changes.
 
-具体的には、OPLの入力クロックが定格3.58MHz、A=440Hzを前提とした場合、
+Aassuming that the input clock of OPL is rated 3.58MHz and A=440Hz,
 
-- NOTESELが"0"の場合、ノートF#とGの間で、エンベロープの速度が変わります。
-- NOTESELが"1"の場合、ノートC#とDの間で、エンベロープの速度が変わります。
+- When NOTESEL=0, the speed of the envelope changes between notes F# and G. 
+- When NOTESEL=1, the speed of the envelope changes between notes C# and D.
 
-なお、オクターブが変わった場合は、NOTESELの値に関わらずエンベロープ速度の変化が起こります。
+Note that once the octave is changed, the envelope speed will change regardless of the NOTESEL value.
 
-# なぜ、NOTESELが必要なのか？
-OPLの内部的には、レートキースケーリングによるエンベロープ速度の変化は0から15の16段階あります。この16段階は8オクターブに均等にマッピング、言い換えると、1/2オクターブ毎にエンベロープの速度が変わるように設定できます。ただし、1/2オクターブの基準点は、F-Numberテーブル（1オクターブ分の音階に対する周波数レジスタの設定テーブル）の内容によって変わります。そこで、補正が必要です。この補正を制御するのがNOTESELです。
+# Why NOTESEL is needed?
+Internally, the OPL has 16 levels of rate key scaling to vary the envelope speed. These 16 levels are mapped evenly to 8 octaves; in other words, the envelope speed is will be changed at every half-octave. However, the splitting point of the half-octave depends on the contents of the <b>note vs. F-Number table</b>. Thus the some correction is needed. The correction is controlled by NOTESEL.
 
-具体的には
+Specifically, the following seems to be the designer's intention.
 
-- C#基準のF-Numberテーブル（後述の表A）を利用した場合はNOTESEL=0に
-- G基準のF-Numberテーブル（後述の表B）を利用した場合はNOTESEL=1に
+- If we select C#-based note vs. F-Number table (Table A in the later section), NOTESEL should be set to 0.
+- If we select G-based note vs. F-Number table (Table B in the later section), NOTESEL should be set to 1.
 
-それぞれ設定することが設計者の意図と思われます。NOTESELという用語は、おそらく「音階（ノート）テーブルの選択」といった意味合いではないかと推測されます。
+# Rate key-scaling and F-Number
+In rate-key scaling, the change in envelope rate is roughly proportional to the value of the F-Number. The rate depends only the octave and the upper 2bits of the F-Number.
 
-# F-Numberとレートキースケーリング
-レートキースケーリングによるエンベロープ速度の変化は、F-Numberの値に比例して細かく変わるわけではありません。オクターブと、F-Numberの上位ビット2ビットのみが影響します。
+When NOTESEL is 0, the <b>key scale number</b> is determined by the octave and the F-Number MSB (most significant bit) according to the following table. The key scale number is a value that represents the effect of rate key-scaling. It has 16 levels from 0 to 15. The higher the value, the faster the envelope rate is.
 
-NOTESELが0の場合、OPLの内部では、オクターブと、F-NumberのMSB(最上位1ビット)から、キースケール番号が次の表に従って決まります。キースケール番号はレートキースケーリングの効果を表す値で、0〜15の16段階あります。値が大きいほど、エンベロープの速度が速くなります。
-
-#### NOTESEL=0の場合のキースケール番号
+#### Key scale No. when NOTESEL=0
 <table>
 <tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
@@ -73,15 +70,15 @@ NOTESELが0の場合、OPLの内部では、オクターブと、F-NumberのMSB(
 </tr><tr>
   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
-  <td>キースケール番号</td>
+  <td>Key Scale No.</td>
 </tr>
 </table>
 
-F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを見ると分かります。次はY8950の仕様書の3-1-8から引用した、C#を基準とした1オクターブ分のF-Numberテーブルです。
+We can see what the MSB in F-Number means by looking at the F-Number table. The following is F-Number table based on C# ranged in a single octabe, taken from 3-1-8 in the Y8950 specification.
 
-#### 表A. C#基準のF-Numberテーブル
+#### Table A. C# based F-Number table
 <table>
-<tr><td rowspan="2">音階</td><td rowspan="2">周波数<br>(4oct)</td><td rowspan="2">F-Number</td><td colspan="10"></td></tr>
+<tr><td rowspan="2">Note</td><td rowspan="2">Freq.(Hz)</td><td rowspan="2">F-Number</td><td colspan="10"></td></tr>
 <tr><td>D<sub>9</sub></td><td>D<sub>8</sub></td><td>D<sub>7</sub></td><td>D<sub>6</sub></td><td>D<sub>5</sub></td><td>D<sub>4</sub></td><td>D<sub>3</sub></td><td>D<sub>2</sub></td><td>D<sub>1</sub></td><td>D<sub>0</sub></td></tr>
 <tr><td>C#</td><td>277.2</td><td>363</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
 <tr><td>D </td><td>293.7</td><td>385</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
@@ -97,19 +94,19 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 <tr><td>C </td><td>523.3</td><td>686</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
 </table>
 
-このF-Numberテーブルでは、C#〜F#はF-NumberのMSB(D<sub>9</sub>)が0、からG〜CはF-NumberのMSB(D<sub>9</sub>)が1になっています。したがって、先ほどのキースケール番号の表と合わせると、1オクターブ内のキースケール番号はF#とGの間で変わることになります。キーボード上で表現してみると、各音階とキースケール番号の対応は、次の図のようになります（オクターブ3から5を抜粋したものです。色が変わっている部分でキースケール番号が変化しています）。
+In this table, the F-Number MSB (D<sub>9</sub>) is 0 for C# to F# and the F-Number MSB (D<sub>9</sub>) is 1 for G to C. Therefore, when combined with the previous table of key scale numbers, the key scale number within an octave will change between F# and G.
 
-#### 各ノートのキースケール番号: C#基準のF-NumberテーブルかつNOTESEL=0の場合
+Represented on the keyboard image, the correspondence between each scale and the key scale numbers looks like the following diagram ( excerpt of octaves 3 to 5).
+
+#### Note and Key scale No. for C#-based F-Number and NOTESEL=0
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel0.png)
 
-仕様書のNOTESELの説明「This bit is used to specify the separating points for keyboard splits in one octave.（訳：このビットは１オクターブ内のキーボードスプリットの分割点を指定するために使います。）」は、この図のようなキーボードとオクターブ分割をイメージしながら書かれたものではないかと想像します。
+# Alternative F-Number table.
+There is another way to make OPL's F-Number table: a table that takes advantage of the F-Number's 10-bit width to increases the accuracy of the frequency. The following is the G based F-Number table, taken from the Y8950 specification.
 
-# もう１つのF-Numberテーブル
-ところで、OPLのF-Numberテーブルはもう一つ作り方があります。F-Numberのビット幅を10bit最大まで生かし、周波数指定の精度を上げたテーブルです。以下はY8950の仕様書からの引用で、Gを基準とした1オクターブ分のF-Numberテーブルです。
-
-#### 表B. G基準のF-Numberテーブル
+#### Table B. G based F-Number table
 <table>
-<tr><td rowspan="2">音階</td><td rowspan="2">周波数<br>(4oct)</td><td rowspan="2">F-Number</td><td colspan="10"></td></tr>
+<tr><td rowspan="2">Note</td><td rowspan="2">Freq.(Hz)</td><td rowspan="2">F-Number</td><td colspan="10"></td></tr>
 <tr><td>D<sub>9</sub></td><td>D<sub>8</sub></td><td>D<sub>7</sub></td><td>D<sub>6</sub></td><td>D<sub>5</sub></td><td>D<sub>4</sub></td><td>D<sub>3</sub></td><td>D<sub>2</sub></td><td>D<sub>1</sub></td><td>D<sub>0</sub></td></tr>
 <tr><td>G </td><td>392.0</td><td>514</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
 <tr><td>G#</td><td>415.3</td><td>544</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
@@ -125,16 +122,16 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 <tr><td>F#</td><td>740.0</td><td>970</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
 </table>
 
-このテーブルは、F-Numberの MSB(D<sub>9</sub>)がすべて1です。NOTESEL=0の状態で、表Bのテーブルを使った場合、各ノートのキースケール番号は次のようになります。
+This table has an F-Number MSB (D<sub>9</sub>) that is all 1. If we use the Table B with NOTESEL=0, the key scale number of each note is as the following image.
 
-#### 各ノートのキースケール番号: G基準のF-NumberテーブルかつNOTESEL=0の場合
+#### Note vs. Key scale number -  G-based F-Number and NOTESEL=0
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel0.png)
-オクターブが変わるとキースケールが2づつ変化してしまっており、1オクターブ内ではキースケール番号が変化しません。
+In this image, the key scale number changes two per one octave. In other words, the key scale number does not change within an octave.
 
-# NOTESELの効果
-ここで、NOTESELを1に設定すると、キースケール番号の計算は、F-NumberのMSBではなく、上位2ビット目(D<sub>8</sub>)を基準にしたものに変わります。
+# The Effect of NOTESEL
+Here if we set NOTESEL to 1, the key scale number calculation will change to one based on the upper second bit (D<sub>8</sub>) instead of the MSB as follows.
 
-#### NOTESEL=1におけるキースケール番号
+#### Key scale No. when NOTESEL=1
 <table>
 <tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
@@ -152,20 +149,21 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr><tr>
   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
-  <td>キースケール番号</td>
+  <td>Key scale No.</td>
 </tr>
 </table>
 
-表BのF-Numberでは、ノートD#とDの間でF-Numberの上位2ビット目(D<sub>8</sub>)が0から1に変わります。したがって、NOTESEL=1の場合にの各ノートのキースケール番号は次の図のとおりとなります。
+In Table B, notice that the upper second bit of the F-Number (D<sub>8</sub>) changes from 0 to 1 between notes D# and D. The key scale number of each note for NOTESEL=1 is as shown in the following figure.
 
-#### 各ノートのキースケール番号: G基準のF-NumberテーブルかつNOTESEL=1の場合
+#### Note vs. Key scale number - G-based F-Number and NOTESEL=0
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel1.png)
-補足: キースケール番号の変化点が、1/2オクターブびったり（6音）ではなく半音ずれています。かといってF-Numberテーブルを半音ずらしてG#を基準に作ることはできません。F-Numberが10bitsを超えてしまうためです。回路を複雑にしないため、ここで変化点が半音ずれてしまうことは妥協されているのではないかと思います。
 
-# 仕様書に書かれていないケース
-仕様書には、NOTESEL=1 で F-NumberのMSBが0だった場合のキースケーリング番号の計算式が掲載されていません。著者の調査では、MSBが0のときは上位2ビット目が0だった時と同じです。表にすると以下のとおりです。
+Note: The key scale number change point is not exactly a half-octave, but a half note off. But we can't make the F-Number table by shifting a semitone, because the F-Number will exceed 10bits. The author think this is the limitation of OPL.
 
-#### NOTESEL=1で F-Number MSBが0の場合のキースケーリング
+# Case not mentioned in the specification
+The specification does not provide a table for calculating the key scaling number when NOTESEL=1 and the MSB of the F-Number is 0. According to the author's research, when the MSB is 0, it is the same as when the second highest bit is 0. The table is as follows.
+
+#### Key scale No. when NOTESEL=1 and F-Number MSB=0.
 <table>
 <tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
@@ -183,20 +181,19 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr><tr>
   <td>0</td><td>0</td><td>2</td><td>2</td><td>4</td><td>4</td><td>6</td><td>6</td>
   <td>8</td><td>8</td><td>10</td><td>10</td><td>12</td><td>12</td><td>14</td><td>14</td>
-  <td>キーススケール番号</td>
+  <td>Key scale number</td>
 </tr>
 </table>
 
-設計者の想定外の使い方とは思いますが、もし表AのF-Numberテーブルを使った状態で、NOTESEL=1に設定すると、各ノートのキースケール番号は次のようになるでしょう。
+I know this is not how the designer envisioned it to be used, but if we set NOTESEL=1 with the F-Number Table A, the key scale number for each note would look like following.
 
-#### 各ノートのキースケール番号:C#基準のF-NumberテーブルかつNOTESEL=1の場合
+#### Note vs. Key scale number -  C#-based F-Number and NOTESEL=1
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
 
-# 付録： 他の仕様書
-## YM3812 (OPL2) の仕様書
-Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビットの説明文が変わっています。
-
-以下に YM3812 の仕様書の当該箇所を引用します。
+# Appendix: Other Specifications
+## YM3812 (OPL2) Specification
+Compared to Y8950, the description of the $08 register and the description of the NOTESEL bit have changed.
+The relevant sections of the YM3812 specification are quoted below.
 
 > 3-1-3 CSM Mode/Keyboard Split: Address ($08)
 > This register sets the mode to the music mode or speech synthesize mode, and determines the keyboard split for keyboard scaling of rate.
@@ -207,24 +204,23 @@ Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビット�
 >
 > ...
 
-Y8950と比べると翻訳がおかしいのかさらに意味が分からなくなっていますが、「keyboard split for keyboard scaling of rate」という表記があり、どうやらキースケールに関係しそうな機能だということは分かるようになっています。Y8950と比べると外部キーボードI/Fが存在しないので、こちらは外部キーボードと誤解することはなさそうですが、一読してここから機能と意図を理解するのは困難です。
+YM3812 has no external keyboard I/F, so It seems unlikely that NOTESEL will be mistaken for an external keyboard-related function. But it's still difficult to understand the function and intent from this point on in a single reading. Compared to the Y8950, the translation is not quite right, or it's even more confusing. On the other hand, there is the notation "keyboard split for keyboard scaling of rate" thus We can imagine that it is something related to the rate key-scaling.
 
-また、Y8950と同様に、以下の点が誤ったままです。
+Also, as with Y8950, the following points remain incorrect
 
-- D6="0" と D6="1" の表が逆転している。
--  "Key Scaling No." が "Keyboard split number" になっている。
+- The tables for D6="0" and D6="1" are reversed.
+- "Keyboard split number" is incorrect. "Key scaling number" is correct.
 
-## YMF262 (OPL3) の仕様書
-かなり単純な記述になっています。
+## YMF262 (OPL3) Specification
+It's a fairly simple description.
 
 > NTS (NOTE SEL) Keyboard split selection
 > Select the keyboard split method to determine the key scale number.
 
-キースケール番号の表は、「Keyboard split number」がついに「Key scale No.」に修正されています。表の内容はOPL2と同じように見えますが、著者はOPL3の実物を確認していないため、この仕様書が正しいのか間違いなのかは不明です。
+The table of key scale numbers has at last been revised to "Key scale No." from "Keyboard split number". The table looks the same as OPL2, but the author has not checked the actual OPL3 chip, so it's unclear whether this specification is correct or wrong.
 
-
-## YMF278B (OPL4) の仕様書
- 「keyboard split」 の意味が説明され、ようやく設計意図が（考えれば）分かる感じになりました。
+## YMF278B (OPL4) Specification
+Now that the meaning of "keyboard split" is explained, we can finally guess the design intent.
 
 > 08H KEYBOARD SPLIT SELECTION
 >
@@ -236,4 +232,4 @@ Y8950と比べると翻訳がおかしいのかさらに意味が分からなく
 > When NTS is set to "0", the separation point is determined by the higher two bits of the F number.
 > When NTS is set to "1", the separation point is determined byt the MSB of the F number.
 
-キースケール番号の表はOPL3と同じに見えますが、実OPL4と比較して正しいのか誤りなのかは確認していません。
+The key scale number table looks the same as OPL3, but The author haven't checked whether this is correct or incorrect compared to the actual OPL4.
