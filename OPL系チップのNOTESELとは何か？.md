@@ -14,7 +14,9 @@ OPLのレジスタ$08のビット6にNOTESELという機能ビットがありま
 
 > <b>3-1-7. CSM/KEYBOARD-SPLIT/SAMPLE/DA-AD/64K/ROM: ADDRESS[$08]</b>
 > This address is used to specify the compsite sinusoidal modeling mode, AD/DA conersion, and type of external memory.
+>
 > ...
+>
 > D6 (NOTESEL): This bit is used to specify the separating points for keyboard splits in one octave. 
 When this bit is set to "0", the separating points are specified by the second bits from F-Number MSB; 
 when this bit is set to "0", the separating points are specified by the F-Number MSB. 
