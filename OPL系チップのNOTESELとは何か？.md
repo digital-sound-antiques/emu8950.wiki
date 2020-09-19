@@ -1,29 +1,36 @@
 # はじめに
-OPLのレジスタ$08にはビット6にNOTESELという機能があります。仕様書ではかなりのスペースを使って解説が行われているのですが、
-誤記もあり、機能の意図もユースケースも書かれていません。このNOTESELは何のためにあるのでしょうか？どのように使うのでしょうか？
+OPLのレジスタ$08のビット6にNOTESELという機能ビットがあります。
+
+#### レジスタ $08
+
+|D7|D6|D5|D4|D3|D2|D1|D0|
+|---|---|---|---|---|---|---|---|
+|CSM|NOTESEL||||||
+
+このNOTESELという機能、仕様書ではそこそこの量の解説が書かれています。しかし、大幅な記述ミスがあるうえ、機能の意図もユースケースも書かれておらず、仕様書を読んでもなかなか意味が分かりません。このNOTESELは何のためにあるのでしょうか？どのように使うのでしょうか？
 
 # NOTESELの機能
-NOTESELは、レートキーススケーリング機能によるエンベロープ速度の変化が、1オクターブ内のどの位置で発生するかを制御します。レートキースケーリングとは、発音する音の高さに比例して、エンベロープの変化速度（レート）を変化させる機能です。
-OPLの入力クロックが定格(3.58MHz)だった場合、
+結論から言うと、NOTESELは、レートキーススケーリング機能によるエンベロープ速度の変化が、1オクターブ内のどの位置で発生するかを制御します。レートキースケーリングとは、発音する音の高さに比例して、エンベロープの速度（レート）を変化させる機能です。
+
+具体的には、OPLの入力クロックが定格3.58MHz、A=440Hzを前提とした場合、
 
 - NOTESELが"0"の場合、CとC#の間、F#とGの間で、エンベロープの速度が変わります。
 - NOTESELが"1"の場合、F#とGの間、C#とDの間で、エンベロープの速度が変わります。
 
-仕様書にはこのような書き方はされておらず、また利用法についても全く言及がありません。
-
 # なぜ、NOTESELが必要なのか？
-レートキースケーリングによる速度変化は16段階あります。この速度変化を、OPLが表現可能な8オクターブに均等にマップするためです。
-オクターブの半分毎にレートを1づつ変化させるためです。
+OPLの内部的には、レートキースケーリングによるエンベロープ速度の変化は0から15の16段階あります。この16段階はOPLが表現可能な8オクターブに均等にマッピングされ、つまり、1/2オクターブ毎にエンベロープの速度が変わるようになっています。しかし、1/2オクターブの分割点は、F-Numberテーブル（1オクターブ分の音階に対するF-Number設定値のテーブル）の内容によって変わるため、補正が必要です。この補正を制御するのがNOTESEL機能です。
 
-具体的には、仕様書に掲載されているC#基準の音階×F-Numberテーブル（後述の表A)利用した場合はNOTESELを0に、G基準の音階×F-Numberテーブル（後述の表B）を利用した場合はNOTESELビットを1に設定することが想定されていると思われます。
+具体的には
 
-以下、なぜそう考えるに至ったかを詳しく説明していきます。
+- C#基準のF-Numberテーブル（後述の表A）を利用した場合はNOTESEL=0に
+- G基準のF-Numberテーブル（後述の表B）を利用した場合はNOTESEL=1に
 
-# NOTESELとF-Numberテーブルの関係
-レートキースケーリングによるエンベロープ速度の変化は、F-Numberの値に比例して細かく変わるわけではありません。オクターブが変わった場合と、F-Numberの上位ビットが変化した場合にのみ変わります。OPLの内部では、オクターブと、F-Number(発音周波数を指定するレジスタ)の上位ビットから、「キースケール番号」を計算しています。
-キースケール番号は0〜15の16段階あり、値が大きいほど、エンベロープの速度が速くなります。
+それぞれ設定することが設計者の意図と思われます。
 
-NOTESELが0の場合、OPLの内部では、オクターブと、F-NumberのMSB(最上位1ビット)から、キースケール番号が次の表に従って決まります。
+# F-Numberとレートキースケーリング
+レートキースケーリングによるエンベロープ速度の変化は、F-Numberの値に比例して細かく変わるわけではありません。オクターブと、F-Numberの上位ビット2ビットのみが影響します。
+
+NOTESELが0の場合、OPLの内部では、オクターブと、F-NumberのMSB(最上位1ビット)から、キースケール番号が次の表に従って決まります。キースケール番号はレートキースケーリングの効果を表す値で、0〜15の16段階あります。値が大きいほど、エンベロープの速度が速くなります。
 
 #### NOTESEL=0の場合のキースケール番号
 <table>
@@ -44,10 +51,10 @@ NOTESELが0の場合、OPLの内部では、オクターブと、F-NumberのMSB(
 
 F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを見ると分かります。次はY8950の仕様書の3-1-8から引用した、C#を基準とした1オクターブ分のF-Numberテーブルです。
 
-#### 表A. C#基準のF-Numberテーブル（その１）
+#### 表A. C#基準のF-Numberテーブル
 <table>
-<tbody><tr><td rowspan="2">音階</td><td rowspan="2">周波数<br>(4oct)</td><td rowspan="2">F-Number</td><td colspan="2">$B0～$B8</td><td colspan="8">$A0～$A8</td></tr>
-<tr><td>D<sub>1</sub></td><td>D<sub>0</sub></td><td>D<sub>7</sub></td><td>D<sub>6</sub></td><td>D<sub>5</sub></td><td>D<sub>4</sub></td><td>D<sub>3</sub></td><td>D<sub>2</sub></td><td>D<sub>1</sub></td><td>D<sub>0</sub></td></tr>
+<tr><td rowspan="2">音階</td><td rowspan="2">周波数<br>(4oct)</td><td rowspan="2">F-Number</td><td colspan="10"></td></tr>
+<tr><td>D<sub>9</sub></td><td>D<sub>8</sub></td><td>D<sub>7</sub></td><td>D<sub>6</sub></td><td>D<sub>5</sub></td><td>D<sub>4</sub></td><td>D<sub>3</sub></td><td>D<sub>2</sub></td><td>D<sub>1</sub></td><td>D<sub>0</sub></td></tr>
 <tr><td>C#</td><td>277.2</td><td>363</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
 <tr><td>D </td><td>293.7</td><td>385</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
 <tr><td>D#</td><td>311.1</td><td>408</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
@@ -60,19 +67,20 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 <tr><td>A#</td><td>466.2</td><td>611</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
 <tr><td>B </td><td>493.9</td><td>647</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
 <tr><td>C </td><td>523.3</td><td>686</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
-</tbody></table>
+</table>
 
-このF-Numberテーブルでは、C#〜F#はF-NumberのMSBが0、からG〜CはF-NumberのMSBが1になっています。したがって、先ほどのキースケール番号の表と合わせると、1オクターブ内のキースケール番号はF#とGの間で変わることになります。キーボード上で表現してみると、各音階とキースケール番号の対応は、次の図のようになります（オクターブ3から5を抜粋したものです）。
+このF-Numberテーブルでは、C#〜F#はF-NumberのMSB(D<sub>9</sub>)が0、からG〜CはF-NumberのMSB(D<sub>9</sub>)が1になっています。したがって、先ほどのキースケール番号の表と合わせると、1オクターブ内のキースケール番号はF#とGの間で変わることになります。キーボード上で表現してみると、各音階とキースケール番号の対応は、次の図のようになります（オクターブ3から5を抜粋したものです。色が変わっている部分でキースケール番号が変化しています）。
 
-#### C#基準のF-Numberテーブル(その2)で、NOTE SEL=0の場合
+#### C#基準のF-NumberテーブルかつNOTESEL=0の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel0.png)
 
-ところで、OPLのF-Numberテーブルはもう一つ作り方があります。F-Numberのビット幅を10bit最大まで生かして、周波数指定の精度を上げる作り方です。以下はY8950の仕様書からの引用で、Gを基準とした1オクターブ分のF-Numberテーブルです。
+# もう１つのF-Numberテーブル
+ところで、OPLのF-Numberテーブルはもう一つ作り方があります。F-Numberのビット幅を10bit最大まで生かし、周波数指定の精度を上げたテーブルです。以下はY8950の仕様書からの引用で、Gを基準とした1オクターブ分のF-Numberテーブルです。
 
-#### 表B. G基準のF-Numberテーブル（その２）
+#### 表B. G基準のF-Numberテーブル
 <table>
-<tbody><tr><td rowspan="2">音階</td><td rowspan="2">周波数<br>(4oct)</td><td rowspan="2">F-Number</td><td colspan="2">$B0～$B8</td><td colspan="8">$A0～$A8</td></tr>
-<tr><td>D<sub>1</sub></td><td>D<sub>0</sub></td><td>D<sub>7</sub></td><td>D<sub>6</sub></td><td>D<sub>5</sub></td><td>D<sub>4</sub></td><td>D<sub>3</sub></td><td>D<sub>2</sub></td><td>D<sub>1</sub></td><td>D<sub>0</sub></td></tr>
+<tr><td rowspan="2">音階</td><td rowspan="2">周波数<br>(4oct)</td><td rowspan="2">F-Number</td><td colspan="10"></td></tr>
+<tr><td>D<sub>9</sub></td><td>D<sub>8</sub></td><td>D<sub>7</sub></td><td>D<sub>6</sub></td><td>D<sub>5</sub></td><td>D<sub>4</sub></td><td>D<sub>3</sub></td><td>D<sub>2</sub></td><td>D<sub>1</sub></td><td>D<sub>0</sub></td></tr>
 <tr><td>G </td><td>392.0</td><td>514</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
 <tr><td>G#</td><td>415.3</td><td>544</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 <tr><td>A </td><td>440.0</td><td>577</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
@@ -85,16 +93,18 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 <tr><td>E </td><td>659.3</td><td>864</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 <tr><td>F </td><td>698.5</td><td>916</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
 <tr><td>F#</td><td>740.0</td><td>970</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
-</tbody></table>
+</table>
 
-このテーブルは、F-NumberのMSBがすべて1です。NOTESELを0にしたまま、表Bのテーブルを使った場合、各ノートのキースケール番号は次のようになります。オクターブが変わるとキースケールは2づつ変化しますが、1オクターブ内ではキースケール番号が変化しません。
+このテーブルは、F-Numberの MSB(D<sub>9</sub>)がすべて1です。NOTESEL=0の状態で、表Bのテーブルを使った場合、各ノートのキースケール番号は次のようになります。
 
-#### G基準のF-Numberテーブル(その2)で、NOTESEL=0の場合
+#### G基準のF-NumberテーブルかつNOTESEL=0の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
+オクターブが変わるとキースケールが2づつ変化してしまっており、1オクターブ内ではキースケール番号が変化しません。
 
-ここで、NOTESELを1に設定すると、キースケール番号の計算は、F-NumberのMSBではなく、上位2ビット目を基準にしたものに変わります。
+# NOTESEL=1にすると...
+ここで、NOTESELを1に設定すると、キースケール番号の計算は、F-NumberのMSBではなく、上位2ビット目(D<sub>8</sub>)を基準にしたものに変わります。
 
-#### NOTESEL=1の場合のキースケール番号
+#### NOTESEL=1におけるキースケール番号
 <table>
 <tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
@@ -104,11 +114,11 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr><tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
-  <td>F-NumberのMSB</td>
+  <td>F-Number MSB (D<sub>9</sub>)</td>
 </tr><tr>
   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
-  <td>F-Numerの上位2ビット目</td>
+  <td>F-Number 2nd (D<sub>8</sub>)</td>
 </tr><tr>
   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
@@ -116,18 +126,17 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr>
 </table>
 
-表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2位のビットが0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
+表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2ビット目((D<sub>8</sub>)が0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
 
 
-#### G基準のF-Numberテーブル(その2)で、NOTESEL=1の場合
+#### G基準のF-NumberテーブルかつNOTESEL=1の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
-
-（キーススケール番号の変化点が、1/2オクターブびったりではなく半音ずれていますが、F-Numberの精度的に上位2ビット目の検査だけでは正確に1/2オクターブちょうどを判定できないためです。おそらく回路を複雑にしすぎないための妥協でしょう...）。
+補足: キーススケール番号の変化点が、1/2オクターブびったりではなく半音ずれていますが、F-Numberの精度的に上位2ビット目の検査だけでは正確に1/2オクターブちょうどを判定できないためです。おそらく回路を複雑にしすぎないための妥協でしょう。
 
 # 仕様書に書かれていないケース
 仕様書には、NOTESEL=1 で F-NumberのMSBが0だった場合のキースケーリング番号の計算式が掲載されていません。著者の調査ではMSBが0のときは上位2ビット目が0だった時と同じとなります。表にすると以下のとおりです。
 
-#### NOTESEL=1で、F-NumberのMSBが0の場合のキースケーリング
+#### NOTESEL=1で F-Number MSBが0の場合のキースケーリング
 <table>
 <tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
@@ -137,11 +146,11 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr><tr>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
-  <td>F-NumberのMSB</td>
+  <td>F-Number MSB (D<sub>9</sub>)</td>
 </tr><tr>
   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
-  <td>F-Numerの上位2ビット目</td>
+  <td>F-Number 2nd (D<sub>8</sub>)</td>
 </tr><tr>
   <td>0</td><td>0</td><td>2</td><td>2</td><td>4</td><td>4</td><td>6</td><td>6</td>
   <td>8</td><td>8</td><td>10</td><td>10</td><td>12</td><td>12</td><td>14</td><td>14</td>
@@ -151,14 +160,12 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 
 もし、表AのF-Numberテーブルを使った状態で、NOTESEL=1に設定すると、各ノートのキースケール番号は次のようになります。
 
-#### C#基準のF-Numberテーブル(その1)でNOTESEL=1の場合
+#### C#基準のF-NumberテーブルかつNOTESEL=1の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
 
 ただし、NOTESEL=1でF-NumberのMSBが0の場合の表が仕様書に掲載されていないことから、著者は、C#基準のF-Numberテーブルを選択した状態で、NOTESEL=1に設定して使うことは、設計者の想定していない使い方ではないかと考えています。
 
-# 補足： 仕様書の誤記
-NOTESELに関しては、OPL仕様書には大きな記述ミスがあり、そこも機能の利用法が分からなくなる原因となっています。
-
+# 付録： 仕様書の誤記
 ## Y8950 (OPL) の仕様書
 以下は、Y8950のアプリケーションマニュアルからの引用です。
 この仕様書は以下の点が間違っています。
