@@ -35,9 +35,9 @@ This specification has the following errors.
 Further, the term "KEYBOARD SPLIT" reminds us of the Y8950's external keyboard I/F, but there is no relationship between NOTESEL and the external keyboards.
 
 # Functionality of NOTESEL
-The OPL has a feature called rate key-scaling, which changes the envelope speed (rate) in proportion to the pitch of the note being played. The NOTESEL bit controls the splitting point in one octave where the envelope speed changes.
+The OPL has a feature called <b>rate key-scaling</b>, which changes the envelope speed (rate) in proportion to the pitch of the note being played. The NOTESEL bit controls the splitting point in one octave where the envelope speed changes.
 
-Aassuming that the input clock of OPL is rated 3.58MHz and A=440Hz,
+Assuming that the input clock of OPL is rated 3.58MHz and A=440Hz,
 
 - When NOTESEL=0, the speed of the envelope changes between notes F# and G. 
 - When NOTESEL=1, the speed of the envelope changes between notes C# and D.
