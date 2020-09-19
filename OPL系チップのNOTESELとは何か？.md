@@ -75,7 +75,7 @@ Tables below show the setting conditions. (Also refer to "F-Number/BLOCK".)
 
 - 説明文中で "1" が "0" になってしまっている箇所がある。
 - D6="0" と D6="1" の表が逆転している。
--  "Key Scaling No." が "Keyboard Split No." になってしまっている。
+-  "Key Scale No." と書くべき場所が "Keyboard Split No." になってしまっている。
 
 「KEYBOARD SPLIT」という単語はY8950の外部キーボードI/Fを連想させますが、NOTESELと外部キーボードは一切関係がありません。
 
