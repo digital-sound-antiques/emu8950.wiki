@@ -1,15 +1,14 @@
 # はじめに
-OPLのレジスタ$08のビット6にNOTESELという機能ビットがあります。
+80年代懐かしのOPL音源[YM3526](https://ja.wikipedia.org/wiki/YM3526)や、その派生[Y8950](https://ja.wikipedia.org/wiki/Y8950)や[YM3812](https://ja.wikipedia.org/wiki/YM3812)などには、 NOTESELという機能があります。
 
 #### レジスタ $08
-
 |D7|D6|D5|D4|D3|D2|D1|D0|
 |---|---|---|---|---|---|---|---|
 |CSM|NOTESEL||||||
 
 このNOTESELという機能、仕様書ではそこそこの量の解説が書かれています。しかし、仕様書に大幅な記述ミスがあるうえ、機能の意図もユースケースも書かれていないため、読んでもなかなか意味が分かりません。このNOTESELは何のためにあるのでしょうか？どのように使うのでしょうか？
 
-# Y8950 (OPL) の仕様書
+# Y8950の仕様書で確認
 以下は、Y8950のアプリケーションマニュアルからの引用です。
 
 > <b>3-1-7. CSM/KEYBOARD-SPLIT/SAMPLE/DA-AD/64K/ROM: ADDRESS[$08]</b>
@@ -23,55 +22,10 @@ when this bit is set to "0", the separating points are specified by the F-Number
 Tables below show the setting conditions. (Also refer to "F-Number/BLOCK".)
 >
 > D6 = "0"
-> <table>
-> <tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Octave</td>
-> </tr><tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Block data</td>
-> </tr><tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
->   <td>F-Num•MSB</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>F-Num•2nd</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
->   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
->   <td>Keyboard split No.</td>
-> </tr>
-> </table>
+> <table><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td><td>Octave</td></tr><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td><td>Block data</td></tr><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td>F-Num•MSB</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>F-Num•2nd</td></tr><tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>Keyboard split No.</td></tr></table>
 >
 > D6 = "1"
-> <table>
-> <tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Octave</td>
-> </tr><tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Blockdata</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>F-Num•MSB</td>
-> </tr><tr>
->   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
->   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
->   <td>F-Num•2nd</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
->   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
->   <td>Keyboard split No.</td>
-> </tr>
-> </table>
-> * DON'T CARE
+> <table><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td><td>Octave</td></tr><tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td><td>Blockdata</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>F-Num•MSB</td></tr><tr><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>F-Num•2nd</td></tr><tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>  <td>Keyboard split No.</td></tr></table>* DON'T CARE
 
 この仕様書は以下の点が間違っています。
 
@@ -82,8 +36,7 @@ Tables below show the setting conditions. (Also refer to "F-Number/BLOCK".)
 「KEYBOARD SPLIT」という単語はY8950の外部キーボードI/Fを連想させますが、NOTESELと外部キーボードは一切関係がありません。
 
 # NOTESELの機能
-OPLには、レートキースケーリングという、発音する音の高さに比例して、エンベロープの速度（レート）を変化させる機能があります。
-NOTESELは、レートキースケーリングによるエンベロープ速度の変化が、1オクターブ内のどの位置で起こるかを制御します。
+OPLには、レートキースケーリングという、発音する音の高さに比例して、エンベロープの速度（レート）を変化させる機能があります。NOTESELは、レートキースケーリングによるエンベロープ速度の変化が、1オクターブ内のどの位置で起こるかを制御します。
 
 具体的には、OPLの入力クロックが定格3.58MHz、A=440Hzを前提とした場合、
 
@@ -93,7 +46,7 @@ NOTESELは、レートキースケーリングによるエンベロープ速度�
 なお、オクターブが変わった場合は、NOTESELの値に関わらずエンベロープ速度の変化が起こります。
 
 # なぜ、NOTESELが必要なのか？
-OPLの内部的には、レートキースケーリングによるエンベロープ速度の変化は0から15の16段階あります。この16段階は8オクターブに均等にマッピングでき、言い換えると、1/2オクターブ毎にエンベロープの速度が変わるように設定できます。ただし、1/2オクターブの基準点は、F-Numberテーブル（1オクターブ分の音階に対するF-Number設定値のテーブル）の内容によって変わります。そこで、補正が必要です。この補正を制御するのがNOTESELです。
+OPLの内部的には、レートキースケーリングによるエンベロープ速度の変化は0から15の16段階あります。この16段階は8オクターブに均等にマッピング、言い換えると、1/2オクターブ毎にエンベロープの速度が変わるように設定できます。ただし、1/2オクターブの基準点は、F-Numberテーブル（1オクターブ分の音階に対する周波数レジスタの設定テーブル）の内容によって変わります。そこで、補正が必要です。この補正を制御するのがNOTESELです。
 
 具体的には
 
@@ -241,12 +194,9 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 
 # 付録： 他の仕様書
 ## YM3812 (OPL2) の仕様書
-Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビットの説明文が変わっていますが、以下の点が誤っています。
+Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビットの説明文が変わっています。
 
-- D6="0" と D6="1" の表が逆転している。
--  "Key Scaling No." が "Keyboard split number" になってしまっている。
-
-説明文中の"0"と"1"の取り違えは直っていますが、表の"0"と"1"の逆転は直っていません。さらに、Y8950と比べると英語が無茶苦茶で意味が通じなくなっていますが、「keyboard split for keyboard scaling of rate」という表記があり、どうやらキースケールに関係しそうな機能だということは分かるようになっています。Y8950と比べると外部キーボードI/Fが存在しないので、こちらは外部キーボードと誤解することはなさそうですが、一読してここから機能と意図を理解するのは困難です。以下に YM3812 の仕様書の当該箇所を引用します。
+以下に YM3812 の仕様書の当該箇所を引用します。
 
 > 3-1-3 CSM Mode/Keyboard Split: Address ($08)
 > This register sets the mode to the music mode or speech synthesize mode, and determines the keyboard split for keyboard scaling of rate.
@@ -255,113 +205,26 @@ Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビット�
 >
 > D6 (NOTESEL): This bit controls the split point of the keyboard. When "0", the keyboard split is the second bit from the most siginificant bit (MSB) of the F-Number. The MSB of the F-Number is controlled when "1". This is illustrated below.
 >
-> D6 = "0"
-> <table>
-> <tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Octave</td>
-> </tr><tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Block data</td>
-> </tr><tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
->   <td>F-Num•MSB</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>F-Num•2nd</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
->   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
->   <td>Keyboard split number</td>
-> </tr>
-> </table>
->
-> D6 = "1"
-> <table>
-> <tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Octave</td>
-> </tr><tr>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
->   <td>Block Data</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>F-Num•MSB</td>
-> </tr><tr>
->   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
->   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
->   <td>F-Num•2nd</td>
-> </tr><tr>
->   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
->   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
->   <td>Keyboard split number</td>
-> </tr>
-> </table>
-> * DON'T CARE
+> ...
+
+Y8950と比べると翻訳がおかしいのかさらに意味が分からなくなっていますが、「keyboard split for keyboard scaling of rate」という表記があり、どうやらキースケールに関係しそうな機能だということは分かるようになっています。Y8950と比べると外部キーボードI/Fが存在しないので、こちらは外部キーボードと誤解することはなさそうですが、一読してここから機能と意図を理解するのは困難です。
+
+また、Y8950と同様に、以下の点が誤ったままです。
+
+- D6="0" と D6="1" の表が逆転している。
+-  "Key Scaling No." が "Keyboard split number" になっている。
 
 ## YMF262 (OPL3) の仕様書
-かなり単純な記述になっています。表内の「Keyboard split number」がついに「Key scale No.」に修正されています。
-
-NTS=0と1の場合の表はOPL2と同じように見えますが、著者はOPL3の実物を確認していないため、この仕様書が正しいのか間違いなのかは不明です。
+かなり単純な記述になっています。
 
 > NTS (NOTE SEL) Keyboard split selection
 > Select the keyboard split method to determine the key scale number.
->
-> ...
->
-> When NTS=0
-> <table>
-> <tr>
->   <td>BLOCK Data</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
-> </tr><tr>
-> </tr><tr>
->   <td>F-NUMBER MSB</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
-> </tr><tr>
->   <td>F-NUMBER 2nd</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
-> </tr><tr>
->   <td>Key scale No.</td>
->   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
->   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
-> </tr>
-> </table>
->
-> When NTS=1
-> <table>
-> <tr>
->   <td>BLOCK Data</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;0</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;1</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;2</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
->   <td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;4</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;5</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;6</td><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;7</td>
-> </tr><tr>
->   <td>F-NUMBER MSB</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
->   <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td>
-> </tr><tr>
->   <td>F-NUMBER 2nd</td>
->   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
->   <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
-> </tr><tr>
->   <td>Key scale No.</td>
->   <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>
->   <td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td>
-> </tr>
-> </table>
-> *: Don't care
+
+キースケール番号の表は、「Keyboard split number」がついに「Key scale No.」に修正されています。表の内容はOPL2と同じように見えますが、著者はOPL3の実物を確認していないため、この仕様書が正しいのか間違いなのかは不明です。
+
 
 ## YMF278B (OPL4) の仕様書
-ついに 「keyboard split」 の意味が説明されました。Key scale No.の表はOPL3と同一です。
+ 「keyboard split」 の意味が説明され、ようやく設計意図が（考えれば）分かる感じになりました。
 
 > 08H KEYBOARD SPLIT SELECTION
 >
@@ -372,6 +235,9 @@ NTS=0と1の場合の表はOPL2と同じように見えますが、著者はOPL3
 > NTS determines the keyboard split separation point.
 > When NTS is set to "0", the separation point is determined by the higher two bits of the F number.
 > When NTS is set to "1", the separation point is determined byt the MSB of the F number.
+
+キースケール番号の表はOPL3と同じに見えますが、実OPL4と比較して正しいのか誤りなのかは確認していません。
+
 
 
 
