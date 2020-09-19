@@ -71,7 +71,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 
 このF-Numberテーブルでは、C#〜F#はF-NumberのMSB(D<sub>9</sub>)が0、からG〜CはF-NumberのMSB(D<sub>9</sub>)が1になっています。したがって、先ほどのキースケール番号の表と合わせると、1オクターブ内のキースケール番号はF#とGの間で変わることになります。キーボード上で表現してみると、各音階とキースケール番号の対応は、次の図のようになります（オクターブ3から5を抜粋したものです。色が変わっている部分でキースケール番号が変化しています）。
 
-#### C#基準のF-NumberテーブルかつNOTESEL=0の場合
+#### 各ノートのキースケール番号:C#基準のF-NumberテーブルかつNOTESEL=0の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel0.png)
 
 # もう１つのF-Numberテーブル
@@ -97,7 +97,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 
 このテーブルは、F-Numberの MSB(D<sub>9</sub>)がすべて1です。NOTESEL=0の状態で、表Bのテーブルを使った場合、各ノートのキースケール番号は次のようになります。
 
-#### G基準のF-NumberテーブルかつNOTESEL=0の場合
+#### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=0の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
 オクターブが変わるとキースケールが2づつ変化してしまっており、1オクターブ内ではキースケール番号が変化しません。
 
@@ -129,12 +129,12 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2ビット目((D<sub>8</sub>)が0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
 
 
-#### G基準のF-NumberテーブルかつNOTESEL=1の場合
+#### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=1の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
 補足: キーススケール番号の変化点が、1/2オクターブびったりではなく半音ずれていますが、F-Numberの精度的に上位2ビット目の検査だけでは正確に1/2オクターブちょうどを判定できないためです。おそらく回路を複雑にしすぎないための妥協でしょう。
 
 # 仕様書に書かれていないケース
-仕様書には、NOTESEL=1 で F-NumberのMSBが0だった場合のキースケーリング番号の計算式が掲載されていません。著者の調査ではMSBが0のときは上位2ビット目が0だった時と同じとなります。表にすると以下のとおりです。
+仕様書には、NOTESEL=1 で F-NumberのMSBが0だった場合のキースケーリング番号の計算式が掲載されていません。著者の調査では、MSBが0のときは上位2ビット目が0だった時と同じです。表にすると以下のとおりです。
 
 #### NOTESEL=1で F-Number MSBが0の場合のキースケーリング
 <table>
@@ -154,16 +154,14 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr><tr>
   <td>0</td><td>0</td><td>2</td><td>2</td><td>4</td><td>4</td><td>6</td><td>6</td>
   <td>8</td><td>8</td><td>10</td><td>10</td><td>12</td><td>12</td><td>14</td><td>14</td>
-  <td>キースケーリング番号</td>
+  <td>キーススケール番号</td>
 </tr>
 </table>
 
-もし、表AのF-Numberテーブルを使った状態で、NOTESEL=1に設定すると、各ノートのキースケール番号は次のようになります。
+設計者の想定外の使い方とは思いますが、もし表AのF-Numberテーブルを使った状態で、NOTESEL=1に設定すると、各ノートのキースケール番号は次のようになるでしょう。
 
-#### C#基準のF-NumberテーブルかつNOTESEL=1の場合
+#### 各ノートのキースケール番号:C#基準のF-NumberテーブルかつNOTESEL=1の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
-
-ただし、NOTESEL=1でF-NumberのMSBが0の場合の表が仕様書に掲載されていないことから、著者は、C#基準のF-Numberテーブルを選択した状態で、NOTESEL=1に設定して使うことは、設計者の想定していない使い方ではないかと考えています。
 
 # 付録： 仕様書の誤記
 ## Y8950 (OPL) の仕様書
