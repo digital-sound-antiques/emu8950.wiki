@@ -101,7 +101,7 @@ Represented on the keyboard image, the correspondence between each scale and the
 #### Note and Key scale No. for C#-based F-Number and NOTESEL=0
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel0.png)
 
-# Alternative F-Number table.
+# Alternative F-Number table
 There is another way to make OPL's F-Number table: a table that takes advantage of the F-Number's 10-bit width to increases the accuracy of the frequency. The following is the G based F-Number table, taken from the Y8950 specification.
 
 #### Table B. G based F-Number table
