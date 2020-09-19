@@ -203,7 +203,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr>
 </table>
 
-表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2ビット目((D<sub>8</sub>)が0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
+表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2ビット目(D<sub>8</sub>)が0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
 
 #### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=1の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel1.png)
