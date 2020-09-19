@@ -40,8 +40,8 @@ OPLには、レートキースケーリングという、発音する音の高�
 
 具体的には、OPLの入力クロックが定格3.58MHz、A=440Hzを前提とした場合、
 
-- NOTESELが"0"の場合、F#とGの間で、エンベロープの速度が変わります。
-- NOTESELが"1"の場合、C#とDの間で、エンベロープの速度が変わります。
+- NOTESELが"0"の場合、ノートF#とGの間で、エンベロープの速度が変わります。
+- NOTESELが"1"の場合、ノートC#とDの間で、エンベロープの速度が変わります。
 
 なお、オクターブが変わった場合は、NOTESELの値に関わらずエンベロープ速度の変化が起こります。
 
@@ -99,10 +99,10 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 
 このF-Numberテーブルでは、C#〜F#はF-NumberのMSB(D<sub>9</sub>)が0、からG〜CはF-NumberのMSB(D<sub>9</sub>)が1になっています。したがって、先ほどのキースケール番号の表と合わせると、1オクターブ内のキースケール番号はF#とGの間で変わることになります。キーボード上で表現してみると、各音階とキースケール番号の対応は、次の図のようになります（オクターブ3から5を抜粋したものです。色が変わっている部分でキースケール番号が変化しています）。
 
-#### 各ノートのキースケール番号:C#基準のF-NumberテーブルかつNOTESEL=0の場合
+#### 各ノートのキースケール番号: C#基準のF-NumberテーブルかつNOTESEL=0の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel0.png)
 
-仕様書のNOTESELの説明「This bit is used to specify the separating points for keyboard splits in one octave.（訳：このビットは１オクターブ内のキーボードスプリットの分割点を指定するために使います。」は、この図のようなキーボードとオクターブ分割をイメージしながら書かれたものではないかと想像します。
+仕様書のNOTESELの説明「This bit is used to specify the separating points for keyboard splits in one octave.（訳：このビットは１オクターブ内のキーボードスプリットの分割点を指定するために使います。）」は、この図のようなキーボードとオクターブ分割をイメージしながら書かれたものではないかと想像します。
 
 # もう１つのF-Numberテーブル
 ところで、OPLのF-Numberテーブルはもう一つ作り方があります。F-Numberのビット幅を10bit最大まで生かし、周波数指定の精度を上げたテーブルです。以下はY8950の仕様書からの引用で、Gを基準とした1オクターブ分のF-Numberテーブルです。
@@ -127,7 +127,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 
 このテーブルは、F-Numberの MSB(D<sub>9</sub>)がすべて1です。NOTESEL=0の状態で、表Bのテーブルを使った場合、各ノートのキースケール番号は次のようになります。
 
-#### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=0の場合
+#### 各ノートのキースケール番号: G基準のF-NumberテーブルかつNOTESEL=0の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel0.png)
 オクターブが変わるとキースケールが2づつ変化してしまっており、1オクターブ内ではキースケール番号が変化しません。
 
@@ -156,9 +156,9 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 </tr>
 </table>
 
-表BのF-Number（その２）に従うと、D#とDの間でF-Numberの上位2ビット目(D<sub>8</sub>)が0から1に変わるので、このキースケール番号の表から得られる各ノートのキースケール番号は次の図のようになります。
+表BのF-Numberでは、ノートD#とDの間でF-Numberの上位2ビット目(D<sub>8</sub>)が0から1に変わります。したがって、NOTESEL=1の場合にの各ノートのキースケール番号は次の図のとおりとなります。
 
-#### 各ノートのキースケール番号:G基準のF-NumberテーブルかつNOTESEL=1の場合
+#### 各ノートのキースケール番号: G基準のF-NumberテーブルかつNOTESEL=1の場合
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type1_Notesel1.png)
 補足: キースケール番号の変化点が、1/2オクターブびったり（6音）ではなく半音ずれています。かといってF-Numberテーブルを半音ずらしてG#を基準に作ることはできません。F-Numberが10bitsを超えてしまうためです。回路を複雑にしないため、ここで変化点が半音ずれてしまうことは妥協されているのではないかと思います。
 
@@ -237,7 +237,3 @@ Y8950と比べると翻訳がおかしいのかさらに意味が分からなく
 > When NTS is set to "1", the separation point is determined byt the MSB of the F number.
 
 キースケール番号の表はOPL3と同じに見えますが、実OPL4と比較して正しいのか誤りなのかは確認していません。
-
-
-
-
