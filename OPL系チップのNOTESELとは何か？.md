@@ -246,7 +246,9 @@ Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビット�
 
 > 3-1-3 CSM Mode/Keyboard Split: Address ($08)
 > This register sets the mode to the music mode or speech synthesize mode, and determines the keyboard split for keyboard scaling of rate.
+>
 > ...
+>
 > D6 (NOTESEL): This bit controls the split point of the keyboard. When "0", the keyboard split is the second bit from the most siginificant bit (MSB) of the F-Number. The MSB of the F-Number is controlled when "1". This is illustrated below.
 >
 > D6 = "0"
@@ -303,11 +305,13 @@ Y8950と比べると、$08 レジスタ全体の説明文と、NOTESELビット�
 ## YMF262 (OPL3) の仕様書
 かなり単純な記述になっています。表内の「Keyboard split number」がついに「Key scale No.」に修正されています。
 
-NTS=0と1の場合の表はOPL2と同じように見えますが、OPL3の実物での動作を確認していないため、この仕様書の記載が間違っているかどうかは分かりません。
+NTS=0と1の場合の表はOPL2と同じように見えますが、著者はOPL3の実物を確認していないため、この仕様書が正しいのか間違いなのかは不明です。
 
 > NTS (NOTE SEL) Keyboard split selection
 > Select the keyboard split method to determine the key scale number.
+>
 > ...
+>
 > When NTS=0
 > <table>
 > <tr>
