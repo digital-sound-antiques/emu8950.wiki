@@ -176,7 +176,7 @@ F-NumberのMSBにどういう意味があるかは、F-Numberのテーブルを�
 ![](https://github.com/digital-sound-antiques/emu8950/wiki/images/Type0_Notesel1.png)
 オクターブが変わるとキースケールが2づつ変化してしまっており、1オクターブ内ではキースケール番号が変化しません。
 
-# NOTESEL=1にすると...
+# NOTESELの効果
 ここで、NOTESELを1に設定すると、キースケール番号の計算は、F-NumberのMSBではなく、上位2ビット目(D<sub>8</sub>)を基準にしたものに変わります。
 
 #### NOTESEL=1におけるキースケール番号
